@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MeMo Campus | MLOps Lab</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f3f6f9;
+      color: #17283a;
+      margin: 0;
+      min-height: 100vh;
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #102e39;
+      color: #fff;
+      padding: 16px 22px;
+      border-radius: 16px;
+    }
+    .brand small {
+      display: block;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #a8d9ce;
+    }
+    .brand h1 {
+      font-size: 22px;
+      margin: 2px 0 0;
+      font-weight: 700;
+    }
+    .nav-sections {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .nav-btn.active {
+      background: #087b66;
+      border-color: #a8d9ce;
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.18);
+      color: #e6fffa;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .drawer {
+      margin-top: 14px;
+      background: #fff;
+      border: 1px solid #dce5eb;
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 8px 24px rgba(16, 46, 57, 0.06);
+    }
+    .drawer[hidden] { display: none; }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .drawer-head h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+    .close-btn {
+      background: #eef3f6;
+      color: #364d5c;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .close-btn:hover { background: #dfe8ee; }
+    .hero-card {
+      margin-top: 18px;
+      background: #fff;
+      border: 1px solid #dce5eb;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(16, 46, 57, 0.06);
+    }
+    .hero-card h2 {
+      font-size: 22px;
+      margin: 0 0 6px;
+    }
+    .muted { color: #607583; font-size: 14px; }
+    .ask-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #c3d1da;
+      border-radius: 10px;
+      font: inherit;
+      outline: none;
+    }
+    .ask-row input { flex: 1; }
+    input:focus, textarea:focus {
+      border-color: #087b66;
+      box-shadow: 0 0 0 3px rgba(8, 123, 102, 0.14);
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #314654;
+      margin: 12px 0 5px;
+    }
+    button.primary {
+      background: #087b66;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover { background: #066655; }
+    button.alt {
+      background: #e7f0ef;
+      color: #13584e;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.alt:hover { background: #d6e8e5; }
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .samples span {
+      font-size: 13px;
+      color: #607583;
+      margin-right: 2px;
+    }
+    .chip {
+      background: #f1f6f8;
+      color: #1c4c57;
+      border: 1px solid #dce5eb;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { background: #e3eef2; }
+    #response {
+      background: #f0f7f5;
+      border: 1px solid #d5ebe5;
+      border-radius: 12px;
+      padding: 16px 18px;
+      min-height: 70px;
+      margin-top: 18px;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+    .ans-text { white-space: pre-line; }
+    .ans-source {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #13584e;
+      background: #dcf2ec;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 12px 0;
+      padding: 12px 14px;
+      background: #f7fafc;
+      border: 1px solid #e5edf2;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .meta-strip strong { color: #087b66; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .flow {
+      font-weight: 600;
+      color: #087b66;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .notice {
+      min-height: 22px;
+      color: #087b66;
+      font-size: 14px;
+      margin: 10px 0 0;
+    }
+    .notice.err { color: #b42318; }
+    .custom-list {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .custom-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #f7fafc;
+      border: 1px solid #e5edf2;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .custom-item strong { color: #102e39; }
+    .remove-btn {
+      background: #fdecec;
+      color: #b42318;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .remove-btn:hover { background: #fbd5d5; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    td, th {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid #e5eaed;
+      font-size: 14px;
+    }
+    #logs {
+      font-size: 14px;
+      line-height: 1.75;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 13px;
+      color: #607583;
+    }
+    @media (max-width: 560px) {
+      .ask-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <div class="brand">
+      <small>Classroom MLOps Demo</small>
+      <h1>MeMo Campus</h1>
+    </div>
+    <nav class="nav-sections" aria-label="Dashboard sections">
+      <button type="button" class="nav-btn" data-panel="panel-feed" aria-expanded="false">
+        Feed Memory <span class="pill" id="custom-count">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-panel="panel-memory" aria-expanded="false">
+        Update Memory <span class="pill" id="version">—</span>
+      </button>
+      <button type="button" class="nav-btn" data-panel="panel-eval" aria-expanded="false">
+        Evaluation <span class="pill" id="score">—</span>
+      </button>
+      <button type="button" class="nav-btn" data-panel="panel-logs" aria-expanded="false">
+        Audit Log
+      </button>
+    </nav>
+  </header>
+
+  <section id="panel-feed" class="drawer" hidden>
+    <div class="drawer-head">
+      <h2>Feed paragraph to Memory V1</h2>
+      <button type="button" class="close-btn" onclick="closePanels()">Close</button>
+    </div>
+    <p class="muted" style="margin:0">
+      Paste any paragraph below. MeMo learns its keywords, validates all fed topics, deploys <strong>V1</strong>, and answers questions point-wise without changing the frozen base.
+    </p>
+    <form id="feed-form">
+      <label for="feed-paragraph">Knowledge paragraph</label>
+      <textarea id="feed-paragraph" rows="4" maxlength="5000" placeholder="e.g. Summer internships run from June to August. Students must apply at the placement cell before 15 January. The monthly stipend is 15000." required></textarea>
+
+      <div class="actions">
+        <button type="submit" class="primary">Feed &amp; deploy V1</button>
+      </div>
+    </form>
+    <p id="feed-notice" class="notice" aria-live="polite"></p>
+    <div id="custom-list" class="custom-list"></div>
+  </section>
+
+  <section id="panel-memory" class="drawer" hidden>
+    <div class="drawer-head">
+      <h2>Memory V1 &amp; frozen base</h2>
+      <button type="button" class="close-btn" onclick="closePanels()">Close</button>
+    </div>
+    <p class="muted" style="margin:0">
+      V1 stores only the custom knowledge you feed. Retrain V1 anytime or clear all fed topics.
+    </p>
+    <div class="meta-strip">
+      <div>Active version: <strong id="version-detail">—</strong></div>
+      <div>Frozen base fingerprint: <strong id="hash">—</strong></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" onclick="change('/update')">Retrain &amp; deploy V1</button>
+      <button type="button" class="alt" onclick="change('/reset')">Clear all memory</button>
+    </div>
+    <p id="notice" class="notice" aria-live="polite"></p>
+    <div class="flow">Feed → Train → Validate → Deploy V1 → Monitor</div>
+  </section>
+
+  <section id="panel-eval" class="drawer" hidden>
+    <div class="drawer-head">
+      <h2>Evaluation (fed topics)</h2>
+      <button type="button" class="close-btn" onclick="closePanels()">Close</button>
+    </div>
+    <p id="detail" class="muted" style="margin:0 0 8px"></p>
+    <table>
+      <thead>
+        <tr><th>Fed topic</th><th>Status</th></tr>
+      </thead>
+      <tbody id="metrics"></tbody>
+    </table>
+    <p class="muted" style="margin:10px 0 0">Validates that each fed topic can be retrieved accurately.</p>
+  </section>
+
+  <section id="panel-logs" class="drawer" hidden>
+    <div class="drawer-head">
+      <h2>Monitoring / audit log</h2>
+      <button type="button" class="close-btn" onclick="closePanels()">Close</button>
+    </div>
+    <div id="logs"></div>
+  </section>
+
+  <section class="hero-card">
+    <h2>Ask the assistant</h2>
+    <p class="muted" style="margin:0">
+      Ask anything from your fed memory or test the frozen base component. Use <strong>Feed Memory</strong> above to add knowledge.
+    </p>
+    <form id="form" class="ask-row">
+      <input id="q" placeholder="Ask a question from your fed memory..." maxlength="300" required>
+      <button type="submit" class="primary">Ask</button>
+    </form>
+    <div class="samples">
+      <span>Try:</span>
+      <button type="button" class="chip" onclick="sample('What is MLOps?')">Base knowledge</button>
+    </div>
+    <div id="response" aria-live="polite">Ask a question to start.</div>
+  </section>
+
+  <footer>
+    Fictional campus data • Local demo • MeMo-inspired toy architecture
+  </footer>
+</main>
+
+<script>
+const el = id => document.getElementById(id);
+const navButtons = [...document.querySelectorAll('.nav-btn')];
+const drawers = [...document.querySelectorAll('.drawer')];
+
+function closePanels() {
+  drawers.forEach(d => { d.hidden = true; });
+  navButtons.forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function togglePanel(id, btn) {
+  const target = el(id);
+  const opening = target.hidden;
+  closePanels();
+  if (opening) {
+    target.hidden = false;
+    btn.classList.add('active');
+    btn.setAttribute('aria-expanded', 'true');
+  }
+}
+
+navButtons.forEach(btn => {
+  btn.addEventListener('click', () => togglePanel(btn.dataset.panel, btn));
+});
+
+async function req(url, body) {
+  const r = await fetch(url, body === undefined ? {} : {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json();
+  if (!r.ok) throw Error(j.error || 'Request failed');
+  return j;
+}
+
+function setNotice(id, text, isError) {
+  const n = el(id);
+  n.textContent = text;
+  n.classList.toggle('err', Boolean(isError));
+}
+
+function show(s) {
+  const customFacts = s.custom_facts || [];
+  el('custom-count').textContent = customFacts.length;
+  el('version').textContent = 'V' + s.version;
+  el('version-detail').textContent = 'V' + s.version;
+  el('score').textContent = s.metrics.correct + '/' + s.metrics.total;
+  el('detail').textContent = s.metrics.total > 0
+    ? `Fed topics passing: ${s.metrics.correct}/${s.metrics.total}`
+    : 'No custom topics fed yet.';
+  el('hash').textContent = s.base_hash;
+
+  el('metrics').replaceChildren();
+  const rows = (s.metrics.topics || []).map(t => [t.topic, t.passed ? 'Passed' : 'Failed']);
+  rows.push(['Overall', s.metrics.correct + '/' + s.metrics.total]);
+  for (const vals of rows) {
+    const tr = document.createElement('tr');
+    for (const v of vals) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.append(td);
+    }
+    el('metrics').append(tr);
+  }
+
+  el('custom-list').replaceChildren();
+  for (const item of customFacts) {
+    const row = document.createElement('div');
+    row.className = 'custom-item';
+    const info = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = item.topic;
+    const para = document.createElement('div');
+    const txt = item.paragraph || '';
+    para.textContent = txt.length > 260 ? txt.slice(0, 260) + '…' : txt;
+    info.append(title, para);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'remove-btn';
+    btn.textContent = 'Remove';
+    btn.onclick = () => unfeed(item.topic);
+    row.append(info, btn);
+    el('custom-list').append(row);
+  }
+
+  el('logs').replaceChildren();
+  for (const l of s.logs) {
+    const p = document.createElement('div');
+    p.textContent = l.time.slice(11, 19) + ' UTC · ' + l.event + ' · ' + l.detail;
+    el('logs').append(p);
+  }
+}
+
+async function refresh() {
+  show(await req('/status'));
+}
+
+async function ask() {
+  try {
+    const a = await req('/ask', { question: el('q').value });
+    const body = document.createElement('div');
+    body.className = 'ans-text';
+    body.textContent = a.answer;
+    const src = document.createElement('span');
+    src.className = 'ans-source';
+    src.textContent = a.source;
+    el('response').replaceChildren(body, src);
+    await refresh();
+  } catch (e) {
+    el('response').textContent = e.message;
+  }
+}
+
+function sample(q) {
+  el('q').value = q;
+  ask();
+}
+
+el('form').onsubmit = e => {
+  e.preventDefault();
+  ask();
+};
+
+el('feed-form').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const s = await req('/feed', {
+      paragraph: el('feed-paragraph').value
+    });
+    show(s);
+    if (s.passed) {
+      setNotice('feed-notice', 'Memory V' + s.version + ' learned your paragraph! Try asking questions about it below.', false);
+      el('feed-form').reset();
+    } else {
+      setNotice('feed-notice', 'Validation failed (paragraph overlapped heavily with existing topics). Try adding more specific details.', true);
+    }
+  } catch (err) {
+    setNotice('feed-notice', err.message, true);
+  }
+};
+
+async function unfeed(topic) {
+  try {
+    const s = await req('/unfeed', { topic });
+    show(s);
+    setNotice('feed-notice', 'Removed "' + topic + '" and redeployed Memory V' + s.version + '.', false);
+  } catch (err) {
+    setNotice('feed-notice', err.message, true);
+  }
+}
+
+async function change(path) {
+  try {
+    const s = await req(path, {});
+    show(s);
+    setNotice(
+      'notice',
+      s.passed
+        ? 'Validation passed. Memory V' + s.version + ' is deployed.'
+        : 'Validation failed. Existing version retained.',
+      !s.passed
+    );
+  } catch (e) {
+    setNotice('notice', e.message, true);
+  }
+}
+
+refresh().catch(e => setNotice('notice', e.message, true));
+</script>
+</body>
+</html>
